@@ -12,11 +12,17 @@ ARG OXIDNS_VERSION=v1.7.1
 # Download and extract oxidns binary + WebUI in alpine (has proper wget + SSL)
 RUN wget -O /tmp/oxidns.tar.gz https://github.com/svenshi/oxidns/releases/download/${OXIDNS_VERSION}/oxidns-aarch64-unknown-linux-musl.tar.gz && tar -xzf /tmp/oxidns.tar.gz -C /tmp/ && rm /tmp/oxidns.tar.gz
 
+# Create minimal filesystem structure needed for scratch base
+RUN mkdir -p /rootfs/tmp /rootfs/dev /rootfs/proc /rootfs/sys /rootfs/etc /rootfs/usr/local/bin /rootfs/etc/oxidns && chmod 1777 /rootfs/tmp && mknod /rootfs/dev/null c 1 3 && mknod /rootfs/dev/zero c 1 5 && mknod /rootfs/dev/urandom c 1 9 && mknod /rootfs/dev/random c 1 8
+
 FROM scratch
 
 ARG OXIDNS_VERSION=v1.7.1
 
 WORKDIR /etc/oxidns
+
+# Copy minimal filesystem structure
+COPY --from=runtime-files /rootfs/ /
 
 # CA certs and timezone data (only UTC and Asia/Shanghai to save space)
 COPY --from=runtime-files /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
