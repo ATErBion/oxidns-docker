@@ -19,7 +19,7 @@ COPY --from=runtime-files /usr/share/zoneinfo/Asia/Shanghai /usr/share/zoneinfo/
 COPY --from=runtime-files /usr/share/zoneinfo/UTC /etc/localtime
 
 # Download pre-built oxidns binary for arm64 from GitHub release
-ADD https://github.com/svenshi/oxidns/releases/download/v${OXIDNS_VERSION}/oxidns-aarch64-unknown-linux-musl.tar.gz /tmp/oxidns.tar.gz
+ADD https://github.com/svenshi/oxidns/releases/download/${OXIDNS_VERSION}/oxidns-aarch64-unknown-linux-musl.tar.gz /tmp/oxidns.tar.gz
 RUN tar -xzf /tmp/oxidns.tar.gz -C /usr/local/bin/ oxidns && chmod 0755 /usr/local/bin/oxidns && rm /tmp/oxidns.tar.gz
 
 ENV OXIDNS_VERSION=${OXIDNS_VERSION}
