@@ -6,6 +6,11 @@
 FROM alpine:3.22 AS runtime-files
 RUN apk add --no-cache ca-certificates tzdata
 
+ARG OXIDNS_VERSION=v1.7.1
+
+# Download and extract oxidns binary in alpine (has proper wget + SSL)
+RUN wget -O /tmp/oxidns.tar.gz https://github.com/svenshi/oxidns/releases/download/${OXIDNS_VERSION}/oxidns-aarch64-unknown-linux-musl.tar.gz && tar -xzf /tmp/oxidns.tar.gz -C /tmp/ && rm /tmp/oxidns.tar.gz
+
 FROM busybox:musl
 
 ARG OXIDNS_VERSION=v1.7.1
@@ -18,9 +23,8 @@ COPY --from=runtime-files /usr/share/zoneinfo/UTC /usr/share/zoneinfo/UTC
 COPY --from=runtime-files /usr/share/zoneinfo/Asia/Shanghai /usr/share/zoneinfo/Asia/Shanghai
 COPY --from=runtime-files /usr/share/zoneinfo/UTC /etc/localtime
 
-# Download pre-built oxidns binary for arm64 from GitHub release
-# Use curl with -L to follow redirects (GitHub releases redirect to CDN)
-RUN wget -O /tmp/oxidns.tar.gz https://github.com/svenshi/oxidns/releases/download/${OXIDNS_VERSION}/oxidns-aarch64-unknown-linux-musl.tar.gz && tar -xzf /tmp/oxidns.tar.gz -C /usr/local/bin/ oxidns && chmod 0755 /usr/local/bin/oxidns && rm /tmp/oxidns.tar.gz
+# Copy pre-downloaded oxidns binary from alpine stage
+COPY --from=runtime-files --chmod=0755 /tmp/oxidns /usr/local/bin/oxidns
 
 ENV OXIDNS_VERSION=${OXIDNS_VERSION}
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
