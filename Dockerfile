@@ -1,0 +1,34 @@
+# syntax=docker/dockerfile:1
+# Minimal OxiDNS image for arm64 (RouterOS container)
+# Based on official svenshi/oxidns packaging/docker/Dockerfile.runtime
+# Downloads pre-built binary from GitHub release instead of building from source
+
+FROM alpine:3.22 AS runtime-files
+RUN apk add --no-cache ca-certificates tzdata
+
+FROM busybox:musl
+
+ARG OXIDNS_VERSION=v1.7.1
+
+WORKDIR /etc/oxidns
+
+# CA certs and timezone data (only UTC and Asia/Shanghai to save space)
+COPY --from=runtime-files /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=runtime-files /usr/share/zoneinfo/UTC /usr/share/zoneinfo/UTC
+COPY --from=runtime-files /usr/share/zoneinfo/Asia/Shanghai /usr/share/zoneinfo/Asia/Shanghai
+COPY --from=runtime-files /usr/share/zoneinfo/UTC /etc/localtime
+
+# Download pre-built oxidns binary for arm64 from GitHub release
+ADD https://github.com/svenshi/oxidns/releases/download/v${OXIDNS_VERSION}/oxidns-aarch64-unknown-linux-musl.tar.gz /tmp/oxidns.tar.gz
+RUN tar -xzf /tmp/oxidns.tar.gz -C /usr/local/bin/ oxidns && chmod 0755 /usr/local/bin/oxidns && rm /tmp/oxidns.tar.gz
+
+ENV OXIDNS_VERSION=${OXIDNS_VERSION}
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+ENV TZ=Asia/Shanghai
+
+EXPOSE 53/udp
+EXPOSE 53/tcp
+EXPOSE 9199/tcp
+
+ENTRYPOINT ["/usr/local/bin/oxidns"]
+CMD ["start", "-c", "/etc/oxidns/config.yaml", "-d", "/etc/oxidns"]
