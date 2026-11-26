@@ -58,5 +58,3 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             OXIDNS_VERSION=${{ inputs.oxidns_version || 'v1.7.1' }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
