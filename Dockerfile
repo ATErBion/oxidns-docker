@@ -4,6 +4,10 @@
 # Downloads pre-built binary from GitHub release instead of building from source
 # Uses alpine base: has working shell (RouterOS needs it for networking), and
 # reports accurate container-size (unlike busybox with 405 symlinks miscounted)
+#
+# Two targets:
+#   with-webui (default): full image with WebUI on :9199
+#   no-webui: smaller image without WebUI, for headless DNS-only use
 
 FROM alpine:3.22 AS runtime-files
 RUN apk add --no-cache ca-certificates tzdata
@@ -13,7 +17,7 @@ ARG OXIDNS_VERSION=v1.7.1
 # Download and extract oxidns binary + WebUI in alpine (has proper wget + SSL)
 RUN wget -O /tmp/oxidns.tar.gz https://github.com/svenshi/oxidns/releases/download/${OXIDNS_VERSION}/oxidns-aarch64-unknown-linux-musl.tar.gz && tar -xzf /tmp/oxidns.tar.gz -C /tmp/ && rm /tmp/oxidns.tar.gz
 
-FROM alpine:3.22
+FROM alpine:3.22 AS base
 
 ARG OXIDNS_VERSION=v1.7.1
 
@@ -26,9 +30,8 @@ COPY --from=runtime-files /usr/share/zoneinfo/UTC /usr/share/zoneinfo/UTC
 COPY --from=runtime-files /usr/share/zoneinfo/Asia/Shanghai /usr/share/zoneinfo/Asia/Shanghai
 COPY --from=runtime-files /usr/share/zoneinfo/UTC /etc/localtime
 
-# Copy pre-downloaded oxidns binary and WebUI from build stage
+# Copy pre-downloaded oxidns binary from build stage
 COPY --from=runtime-files --chmod=0755 /tmp/oxidns /usr/local/bin/oxidns
-COPY --from=runtime-files /tmp/webui /etc/oxidns/webui
 
 ENV OXIDNS_VERSION=${OXIDNS_VERSION}
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
@@ -36,7 +39,14 @@ ENV TZ=Asia/Shanghai
 
 EXPOSE 53/udp
 EXPOSE 53/tcp
-EXPOSE 9199/tcp
 
 ENTRYPOINT ["/usr/local/bin/oxidns"]
 CMD ["start", "-c", "/etc/oxidns-config/config.yaml", "-d", "/etc/oxidns"]
+
+# Full image with WebUI (default target)
+FROM base AS with-webui
+COPY --from=runtime-files /tmp/webui /etc/oxidns/webui
+EXPOSE 9199/tcp
+
+# Smaller image without WebUI, for headless DNS-only use
+FROM base AS no-webui
