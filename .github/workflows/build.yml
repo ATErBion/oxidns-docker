@@ -48,13 +48,24 @@ jobs:
             type=raw,value=latest
             type=ref,event=tag
 
-      - name: Build and push
+      - name: Build and push (with WebUI)
         uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/arm64
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          target: with-webui
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          build-args: |
+            OXIDNS_VERSION=${{ inputs.oxidns_version || 'v1.7.1' }}
+
+      - name: Build and push (no WebUI)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/arm64
+          push: true
+          target: no-webui
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest-no-webui
           build-args: |
             OXIDNS_VERSION=${{ inputs.oxidns_version || 'v1.7.1' }}
