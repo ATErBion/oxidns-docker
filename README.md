@@ -1,3 +1,5 @@
+[中文](README.zh-CN.md)
+
 # oxidns-docker
 
 Minimal [OxiDNS](https://github.com/svenshi/oxidns) Docker image based on Alpine Linux.
