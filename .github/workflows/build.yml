@@ -52,7 +52,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          platforms: linux/arm64
+          platforms: linux/amd64,linux/arm64
           push: true
           target: with-webui
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
@@ -63,7 +63,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          platforms: linux/arm64
+          platforms: linux/amd64,linux/arm64
           push: true
           target: no-webui
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest-no-webui
