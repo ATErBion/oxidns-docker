@@ -1,0 +1,45 @@
+name: Check upstream OxiDNS releases
+
+# Weekly check for new upstream OxiDNS releases.
+# If a newer version is found, bump ARG OXIDNS_VERSION in the Dockerfile
+# and push. The push triggers the build workflow, which rebuilds the image.
+# Manual run: Actions -> Check upstream OxiDNS releases -> Run workflow.
+
+on:
+  schedule:
+    - cron: "0 3 * * 0"  # every Sunday 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Get latest upstream release
+        id: upstream
+        run: |
+          LATEST=$(curl -s https://api.github.com/repos/svenshi/oxidns/releases/latest | jq -r .tag_name)
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "Upstream latest: $LATEST"
+
+      - name: Get current version
+        id: current
+        run: |
+          CURRENT=$(grep '^ARG OXIDNS_VERSION=' Dockerfile | head -n 1 | cut -d '=' -f 2)
+          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
+          echo "Current: $CURRENT"
+
+      - name: Bump Dockerfile and push
+        if: steps.upstream.outputs.latest != steps.current.outputs.current
+        run: |
+          sed -i "s/^ARG OXIDNS_VERSION=.*/ARG OXIDNS_VERSION=${{ steps.upstream.outputs.latest }}/" Dockerfile
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Dockerfile
+          git commit -m "Bump OxiDNS to ${{ steps.upstream.outputs.latest }}"
+          git push
