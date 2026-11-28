@@ -1,13 +1,13 @@
 name: Check upstream OxiDNS releases
 
-# Weekly check for new upstream OxiDNS releases.
+# Daily check for new upstream OxiDNS releases.
 # If a newer version is found, bump ARG OXIDNS_VERSION in the Dockerfile
 # and push. The push triggers the build workflow, which rebuilds the image.
 # Manual run: Actions -> Check upstream OxiDNS releases -> Run workflow.
 
 on:
   schedule:
-    - cron: "0 3 * * 0"  # every Sunday 03:00 UTC
+    - cron: "0 3 * * *"  # every day 03:00 UTC
   workflow_dispatch:
 
 permissions:
