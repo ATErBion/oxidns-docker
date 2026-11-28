@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Minimal OxiDNS image for arm64 (RouterOS container)
+# Minimal OxiDNS image (RouterOS container), multi-arch: linux/amd64 + linux/arm64
 # Based on official svenshi/oxidns packaging/docker/Dockerfile.runtime
 # Downloads pre-built binary from GitHub release instead of building from source
 # Uses alpine base: has working shell (RouterOS needs it for networking), and
@@ -13,9 +13,16 @@ FROM alpine:3.22 AS runtime-files
 RUN apk add --no-cache ca-certificates tzdata
 
 ARG OXIDNS_VERSION=v1.7.1
+ARG TARGETARCH
 
 # Download and extract oxidns binary + WebUI in alpine (has proper wget + SSL)
-RUN wget -O /tmp/oxidns.tar.gz https://github.com/svenshi/oxidns/releases/download/${OXIDNS_VERSION}/oxidns-aarch64-unknown-linux-musl.tar.gz && tar -xzf /tmp/oxidns.tar.gz -C /tmp/ && rm /tmp/oxidns.tar.gz
+# TARGETARCH is set by Buildx: amd64 -> x86_64, arm64 -> aarch64
+RUN case "${TARGETARCH}" in \
+      amd64) OXIDNS_ARCH=x86_64 ;; \
+      arm64) OXIDNS_ARCH=aarch64 ;; \
+      *) echo "unsupported arch: ${TARGETARCH}" && exit 1 ;; \
+    esac && \
+    wget -O /tmp/oxidns.tar.gz https://github.com/svenshi/oxidns/releases/download/${OXIDNS_VERSION}/oxidns-${OXIDNS_ARCH}-unknown-linux-musl.tar.gz && tar -xzf /tmp/oxidns.tar.gz -C /tmp/ && rm /tmp/oxidns.tar.gz
 
 FROM alpine:3.22 AS base
 
