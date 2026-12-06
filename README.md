@@ -37,7 +37,7 @@ See the [OxiDNS documentation](https://github.com/svenshi/oxidns) for the config
 
 ## Healthcheck
 
-Both tags include a built-in Docker `HEALTHCHECK` that probes the DNS service itself, using BusyBox `nslookup` (no extra packages):
+Both tags include a built-in Docker `HEALTHCHECK` that probes the DNS service itself, using the `nslookup` applet from Alpine's built-in BusyBox userland (no extra packages):
 
 ```dockerfile
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
