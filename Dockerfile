@@ -47,6 +47,9 @@ ENV TZ=Asia/Shanghai
 EXPOSE 53/udp
 EXPOSE 53/tcp
 
+# Healthcheck via DNS itself (busybox nslookup, no extra packages);
+# in base so both with-webui and no-webui inherit it
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD nslookup example.com 127.0.0.1 >/dev/null 2>&1 || exit 1
 
 ENTRYPOINT ["/usr/local/bin/oxidns"]
 CMD ["start", "-c", "/etc/oxidns-config/config.yaml", "-d", "/etc/oxidns"]
@@ -55,7 +58,6 @@ CMD ["start", "-c", "/etc/oxidns-config/config.yaml", "-d", "/etc/oxidns"]
 FROM base AS with-webui
 COPY --from=runtime-files /tmp/webui /etc/oxidns/webui
 EXPOSE 9199/tcp
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -qO- http://127.0.0.1:9199/ >/dev/null 2>&1 || exit 1
 
 # Smaller image without WebUI, for headless DNS-only use
 FROM base AS no-webui
