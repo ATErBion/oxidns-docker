@@ -1,5 +1,3 @@
-[中文](README.zh-CN.md)
-
 # oxidns-docker
 
 Minimal [OxiDNS](https://github.com/svenshi/oxidns) Docker image based on Alpine Linux.
@@ -36,6 +34,19 @@ docker run -d \
 ```
 
 See the [OxiDNS documentation](https://github.com/svenshi/oxidns) for the config format.
+
+## Healthcheck
+
+Both tags include a built-in Docker `HEALTHCHECK` that probes the DNS service itself, using BusyBox `nslookup` (no extra packages):
+
+```dockerfile
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD nslookup example.com 127.0.0.1 >/dev/null 2>&1 || exit 1
+```
+
+It runs a real DNS query against `127.0.0.1:53` every 30 seconds, so it verifies that name resolution actually works — including for the `latest-no-webui` tag, which has no WebUI port to probe. Note that the query goes through your configured upstreams, so an upstream outage will also mark the container unhealthy.
+
+On MikroTik RouterOS, the container picks this up automatically as its default healthcheck; combine it with `stop-on-unhealthy=yes` if you want RouterOS to stop the container when the check fails.
 
 ## Build
 
