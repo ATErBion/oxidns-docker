@@ -44,6 +44,13 @@ ENV OXIDNS_VERSION=${OXIDNS_VERSION}
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 ENV TZ=Asia/Shanghai
 
+LABEL org.opencontainers.image.title="OxiDNS" \
+      org.opencontainers.image.description="Minimal OxiDNS image for RouterOS containers (multi-arch)" \
+      org.opencontainers.image.source="https://github.com/ATErBion/oxidns-docker" \
+      org.opencontainers.image.url="https://github.com/svenshi/oxidns" \
+      org.opencontainers.image.version="${OXIDNS_VERSION}" \
+      org.opencontainers.image.licenses="MIT"
+
 EXPOSE 53/udp
 EXPOSE 53/tcp
 
