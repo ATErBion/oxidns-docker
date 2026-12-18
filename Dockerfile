@@ -12,7 +12,7 @@
 FROM alpine:3.22 AS runtime-files
 RUN apk add --no-cache ca-certificates tzdata
 
-ARG OXIDNS_VERSION=null
+ARG OXIDNS_VERSION=v1.7.1
 ARG TARGETARCH
 
 # Download and extract oxidns binary + WebUI in alpine (has proper wget + SSL)
@@ -26,7 +26,7 @@ RUN case "${TARGETARCH}" in \
 
 FROM alpine:3.22 AS base
 
-ARG OXIDNS_VERSION=null
+ARG OXIDNS_VERSION=v1.7.1
 
 RUN apk add --no-cache ca-certificates tzdata
 
